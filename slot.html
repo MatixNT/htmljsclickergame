@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple clicker [Slots]</title>
+    <link rel="stylesheet" type="text/css" href="styl.css">
+    <style>
+        @keyframes nameanimation {
+            0% {
+                transform: rotate3d(0,0,0,0deg);
+            }
+            10% {
+                transform: rotate3d(1,0,0,50deg);
+            }
+            20% {
+                transform: rotate3d(2,1,0,50deg);
+            }
+            30% {
+                transform: rotate3d(2,0,0,50deg);
+            }
+            40% {
+                transform: rotate3d(2,-1,0,50deg);
+            }
+            50% {
+                transform: rotate3d(0,-1,0,50deg);
+            }
+            60% {
+                transform: rotate3d(-2,-1,0,50deg);
+            }
+            70% {
+                transform: rotate3d(-2,0,0,50deg);
+            }
+            80% {
+                transform: rotate3d(-2,1,0,50deg);
+            }
+            90% {
+                transform: rotate3d(-1,0,0,50deg);
+            }
+            100% {
+                transform: rotate3d(0,0,0,0deg);
+            }
+        }
+        h4{
+            animation-name: nameanimation;
+            animation-duration: 50s;
+            animation-iteration-count: infinite;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+        }
+        #slotmachine {
+            margin-top: 10%;
+            padding-top: 100px;
+            text-align: center;
+            background-color: lightgrey;
+            border-color: darkslategray;
+            border-style: groove;
+            border-radius: 15px;
+            float: right;
+            width: 50%;
+            height: 400px;
+            text-align: center;
+        }
+        .slot {
+            border-radius: 5px;
+            border-width: 15px;
+            border-style: solid;
+            font-size: 80px;
+            background-color: white;
+        }
+        .slotbutton {
+            border-color: darkslategray;
+            border-style: groove;
+            border-radius: 15px;
+            border-width: 3px;
+            height: 20px;
+            padding-bottom: 20px;
+            transition: 100ms;
+        }
+        .slotbutton:hover {
+            color: blue;
+            font-style: oblique;
+            font-weight: bolder;
+            cursor: pointer;
+        }
+        .slotbutton:active {
+            font-size: 100%;
+            border-color: black;
+            border-width: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="slotmachine">
+        <h4>SLOT MACHINE</h4>
+        <BR>
+        <span class="slot" id="slot1">X</span> <span class="slot" id="slot2">X</span> <span class="slot" id="slot3">X</span>
+        <BR><BR><BR>
+        <span id="stakeshow">STAKE: 200</span>
+        <button class="slotbutton" onclick="setstake()">SET STAKE</button>
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <button class="slotbutton" onclick="playfunc()">PLAY</button>
+        <p>X - nothing, A - 10x multiplier,<BR>B - 100x multiplier, C - 1000x multiplier</p>
+    </div>
+    <div class="block">
+        <p id="clickshower">CLICKS: 0</p>
+        <button class="buttongeneric" onclick="location.href='select.html'">TURN BACK</button>
+    </div>
+    
+    <script>
+        var stake=200;
+        var slotsvariables=[]
+        var clicks=Number(localStorage.getItem("shjscg_clicks"))
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+        var autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+        var autoclicker = window.setInterval(autoclickerfunc,1000);
+        function autoclickerfunc() {
+        clicks+=autoclick;
+        localStorage.setItem("shjscg_clicks",clicks);
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+    }
+        function setstake() {
+            stake=parseInt(prompt("Set stake",200))
+            if(isNaN(stake)==true || stake<=0) {
+                stake=200;
+            }
+            document.getElementById("stakeshow").innerHTML = `STAKE: ${stake}`
+        }
+        function playfunc() {
+            var y=1;
+            if(clicks>=stake) {
+                
+                clicks=clicks-stake;
+                localStorage.setItem("shjscg_clicks",clicks);
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                for(var x=0;x<3;x++) {
+                    y=Math.trunc((Math.random()*20)+1)
+                    if(y<=10) {
+                        slotsvariables.push("X")
+                    } else if(y<=16) {
+                        slotsvariables.push("A")
+                    } else if(y<=19) {
+                        slotsvariables.push("B")
+                    } else {
+                        slotsvariables.push("C")
+                    }
+                    document.getElementById(`slot${x+1}`).innerHTML = (slotsvariables[x]);
+                }
+                if(slotsvariables[0]==slotsvariables[1] && slotsvariables[1]==slotsvariables[2]) {
+                        switch(slotsvariables[0]) {
+                            case "X":
+                                console.log("LOSE");
+                                break;
+                            case "A":
+                                console.log("WIN 10X");
+                                clicks+=(stake*10);
+                                localStorage.setItem("shjscg_clicks",clicks);
+                                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                                break;
+                            case "B":
+                                console.log("WIN 100X");
+                                clicks+=(stake*100);
+                                localStorage.setItem("shjscg_clicks",clicks);
+                                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                                break;
+                            case "C":
+                                console.log("WIN 1000X");
+                                clicks+=(stake*1000);
+                                localStorage.setItem("shjscg_clicks",clicks);
+                                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                                break;
+                            default:
+                                console.log("LOSE/CASE NOT FOUND");
+                                break;
+                        }
+                    } else {
+                            console.log("LOSE")
+                        }
+                for(var x=0;x<3;x++) {
+                    slotsvariables.pop();
+                }
+            } else {
+                alert("Not enough clicks")
+            }
+        }
+    </script>
+</body>
+</html>

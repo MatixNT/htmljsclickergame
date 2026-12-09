@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple clicker [simple blackjack]</title>
+    <link rel="stylesheet" type="text/css" href="styl.css">
+    <style>
+        body {
+            text-align: center;
+        }
+        main {
+            display: flex;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        #table {
+            background-color: peru;
+            border-color: brown;
+            border-style: groove;
+            border-radius: 15px;
+            height: 600px;
+            width: 70%;
+        }
+        #tableup {
+            height: 500px;
+        }
+        #tabledown {
+            height: 90px;
+            background-color: maroon;
+            border-width: 2px;
+            border-radius: 15px;
+            border-style: solid;
+            margin-top: 45px;
+        }
+        #mydeck, #upperdeck {
+            margin: 10px;
+            height: 200px;
+            border-style: dashed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .playcard, .secretcard {
+            margin-left: 2px;
+            margin-right: 2px;
+            height: 75px;
+            width: 60px;
+            text-align: center;
+            padding-top: 35px;
+            border-style: solid;
+            border-radius: 15px;
+            border-width: 4px;
+            font-size: xx-large;
+        }
+        .secretcard {
+            background-color: green;
+        }
+        .playcard {
+            background-color: white;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>SIMPLE BLACKJACK</h1>
+    <h5>
+        Card "10" counts as King, Queen,...
+        <BR>
+        NO "double down", "split"
+    </h5>
+    <main>
+        <div id="table">
+            <div id="tableup">
+                <div id="upperdeck">
+
+                </div>
+                <div id="mydeck">
+
+                </div>
+            </div>
+            <div id="tabledown">
+                <span id="stakeshow">STAKE: 200</span>
+                <button class="slotbutton" onclick="setstake()">SET STAKE</button>
+                <button class="buttongeneric" id="playbutton" onclick="hitplay()">PLAY</button>
+                <button class="buttongeneric" onclick="standbutton()">STAND</button>
+            </div>
+        </div>
+        <div class="block">
+        <p id="clickshower">CLICKS: 0</p>
+        <button class="buttongeneric" onclick="location.href='select.html'">TURN BACK</button>
+    </div>
+    </main>
+    <script>
+        var stake=200;
+        var ingame=false;
+        var clicks=Number(localStorage.getItem("shjscg_clicks"))
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+        var autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+        var autoclicker = window.setInterval(autoclickerfunc,1000);
+        var hand_player = [];
+        var hand_dealer = [];
+        var hand_player_html = ``;
+        var hand_dealer_html = ``;
+        var free_cards = [4,4,4,4,4,4,4,4,16,4]; //amount of differend cards in deck
+        console.log(free_cards.length)
+        //autoclick
+        function autoclickerfunc() {
+        clicks+=autoclick;
+        localStorage.setItem("shjscg_clicks",clicks);
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+    }
+        //stakesetter
+        function setstake() {
+            if(ingame==false) {
+                stake=parseInt(prompt("Set stake",200))
+                if(isNaN(stake)==true || stake<=0) {
+                    stake=200;
+                }
+                document.getElementById("stakeshow").innerHTML = `STAKE: ${stake}`
+            } else {
+                alert("You can't change stake while in game")
+            }
+        }
+        function randomcard() {
+            console.log(`RANDOMCARD FUNC:`)
+            var card;
+            var validationsum = 0;
+            var validcard = false;
+            free_cards.forEach(deckcard=>
+                {
+                    validationsum+=deckcard;
+                    console.log(`Validation Sum ${validationsum}`)
+                }
+            )
+            console.log(`Final validationsum ${validationsum}`)
+            if(validationsum<=0) {
+                console.log(`No cards left in the deck`);
+                return 0;
+            }
+            while(validcard==false) {
+                card=Math.trunc((Math.random()*10)+2);//number between 2-11
+                console.log(`Random card ${card}`)
+                if(free_cards[card-2]>0) {
+                    console.log(`Chosen card ${card}`);
+                    free_cards[card-2]=free_cards[card-2]-1;
+                    validcard=true
+                }
+            }
+            console.log(`Chosen card ${card} complete`);
+            console.log(`RANDOMCARD FUNC END:`)
+            return card
+        }
+
+        //hit/play button function
+        function hitplay() {
+            if(ingame==false) {
+                if(clicks>=stake) {
+                    console.log(`NEW GAME:`)
+                ingame=true;
+                hand_player = [];
+                hand_dealer = [];
+                hand_player_html = ``;
+                hand_dealer_html = ``;
+                free_cards = [4,4,4,4,4,4,4,4,16,4];
+                document.getElementById("playbutton").innerHTML = "HIT"
+                clicks=clicks-stake;
+                localStorage.setItem("shjscg_clicks",clicks);
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                hand_dealer.push(randomcard())
+                hand_dealer.push(randomcard())
+                hand_player.push(randomcard())
+                hand_player.push(randomcard())
+
+                displaycards(1)
+                displaycards(2)
+                if(pointchecker(...hand_dealer)==21) {
+                    win(false)
+                }
+                if(pointchecker(...hand_player)==21){
+                    win(true)
+                }
+                }
+                
+            } else {
+                console.log(`HIT`)
+                hand_player.push(randomcard())
+                if(pointchecker(...hand_player)==21){
+                    win(true)
+                } else if(pointchecker(...hand_player)>21) {
+                    win(false)
+                }
+                displaycards(1);
+            }
+        }
+        function standbutton() {
+            if(ingame==true) {
+                var dealerschoice=0;
+                displaycards(1)
+                displaycards(0)
+                if(pointchecker(...hand_dealer)>pointchecker(...hand_player)) {
+                    win(false)
+                }
+                while(dealerschoice==0) {
+                    if(pointchecker(...hand_dealer)==pointchecker(...hand_player) && pointchecker(...hand_dealer)>=18) {
+                       win("stalemate") 
+                       dealerschoice=1;
+                    } else {
+                        hand_dealer.push(randomcard())
+                        if(pointchecker(...hand_dealer)>21) {
+                            win(true)
+                            dealerschoice=1;
+                        } else if(pointchecker(...hand_dealer)==21 || pointchecker(...hand_dealer)>pointchecker(...hand_player)) {
+                            win(false)
+                            dealerschoice=1;
+                        }
+                    }
+                }
+            }
+        }
+
+
+        function win(didwin) {
+            displaycards(0);
+            displaycards(1);
+            if(didwin=="stalemate") {
+                alert(`Stalemate.`)
+                clicks+=stake;
+                localStorage.setItem("shjscg_clicks",clicks);
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+            } else
+            if(didwin==true) {
+                alert(`You won ${stake*3} clicks.`)
+                clicks+=(stake*3);
+                localStorage.setItem("shjscg_clicks",clicks);
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+            } else {
+                alert(`You lost.`)
+            }
+            document.getElementById("playbutton").innerHTML = "PLAY"
+            ingame=false;
+        }
+
+        //Function for displaying cards :)
+        function displaycards(whowhen) {
+            //dealer cards LATER
+            if(whowhen==0) {
+                hand_dealer_html = ``;
+                hand_dealer.forEach(x=>{
+                    if(x==11) {
+                    hand_dealer_html+=`<div class="playcard">A</div>`
+                    } else {
+                    hand_dealer_html+=`<div class="playcard">${x}</div>`
+                    }
+                })
+                document.getElementById("upperdeck").innerHTML = hand_dealer_html;
+            } else if(whowhen==1) {//Player cards
+                hand_player_html = ``;
+                hand_player.forEach(x=>{
+                    if(x==11) {
+                    hand_player_html+=`<div class="playcard">A</div>`
+                    } else {
+                    hand_player_html+=`<div class="playcard">${x}</div>`
+                    }
+                })
+                document.getElementById("mydeck").innerHTML = hand_player_html;
+            } else if(whowhen==2) { //start dealer
+                document.getElementById("upperdeck").innerHTML = `<div class="playcard">${hand_dealer[0]}</div><div class="secretcard"></div>`
+                if(hand_dealer[0]==11) {
+                    document.getElementById("upperdeck").innerHTML = `<div class="playcard">A</div><div class="secretcard"></div>`
+                }
+            }
+            console.log(`Couldn't find matching setting`)
+        }
+        
+        //sums cards, converts Aces if needed
+        function pointchecker(...handcards) {
+            console.log(`Sum func:`)
+            var a_number = 0;
+            var a_in11_number = 0;
+            var sum_numer = 0;
+            handcards.forEach(x=>{
+                if(x==11) {
+                    a_number++;
+                } else {
+                    sum_numer+=x;
+                }
+            })
+            console.log(`${a_number} ${sum_numer}`)
+            while(a_number>0) {
+                sum_numer+=11
+                if(sum_numer>21) {
+                    sum_numer=sum_numer-10
+                } else {
+                    a_in11_number++;
+                }
+                a_number--;
+                if(sum_numer>21 && a_in11_number) {
+                    a_in11_number--;
+                    sum_numer=sum_numer-10;
+                }
+            }
+            return sum_numer;
+        }
+    </script>
+</body>
+</html>

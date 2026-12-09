@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple clicker [shop]</title>
+    <link rel="stylesheet" type="text/css" href="styl.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="block">
+        <BR>
+        <span id="clickshower">CLICKS: 0</span>
+        <BR><BR><BR>
+        <button class="buttongeneric" id="buylvl" onclick="buylvlfunc()">(COST 10) UPGRADE BUTTON LVL (1)</button>
+        <BR><BR><BR>
+        <button class="buttongeneric" id="buyauto" onclick="buyautolvlfunc()">(COST 10) UPGRADE AUTOCLICK LVL (0)</button>
+        <BR>
+        <sub>AUTOCLICK IS 3 TIMES FASTER IN MAIN MENU</sub>
+        <BR><BR><BR>
+        <button class="buttongeneric" onclick="location.href='index.html'">TURN BACK</button>
+        <BR><BR><BR>
+    </div>
+    <script>
+        clicks=Number(localStorage.getItem("shjscg_clicks"))
+        lvl=Number(localStorage.getItem("shjscg_lvl"))
+        autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+        document.getElementById("buylvl").innerHTML = `(COST ${Math.trunc((3**(lvl+1))/5)}) UPGRADE BUTTON LVL (${lvl})`;
+        document.getElementById("buyauto").innerHTML = `(COST ${Math.trunc((5**(autoclick+1))/3)}) UPGRADE AUTOCLICK LVL (${autoclick})`;
+
+        var autoclicker = window.setInterval(autoclickerfunc,1000);
+        function autoclickerfunc() {
+        clicks+=autoclick;
+        localStorage.setItem("shjscg_clicks",clicks);
+        document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+    }
+        function buylvlfunc() {
+            var x=Math.trunc((3**(lvl+1))/5)
+            if(clicks>=x) {
+                clicks=clicks-x;
+                lvl++;
+                x=Math.trunc((3**(lvl+1))/5)
+                localStorage.setItem("shjscg_clicks",clicks)
+                localStorage.setItem("shjscg_lvl",lvl)
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                document.getElementById("buylvl").innerHTML = `(COST ${x}) UPGRADE BUTTON LVL (${lvl})`;
+            } else {
+                alert("Not enough clicks")
+            }
+        }
+        function buyautolvlfunc() {
+            var x=Math.trunc((5**(autoclick+1))/3)
+            if(clicks>=x) {
+                clicks=clicks-x;
+                autoclick++;
+                x=Math.trunc((5**(autoclick+1))/3)
+                localStorage.setItem("shjscg_clicks",clicks)
+                localStorage.setItem("shjscg_autoclicklvl",autoclick)
+                document.getElementById("clickshower").innerHTML = `CLICKS: ${clicks}`;
+                document.getElementById("buyauto").innerHTML = `(COST ${x}) UPGRADE AUTOCLICK LVL (${autoclick})`;
+            } else {
+                alert("Not enough clicks")
+            }
+        }
+        
+    </script>
+</body>
+</html>

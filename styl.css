@@ -1,0 +1,111 @@
+@keyframes backgroundanimation {
+    0% {font-size: 0%;}
+    100% {font-size: 100%;}
+}
+@keyframes buttonspin {
+    from {
+        width: 2px;
+        height: 2px;
+        transform: rotate3d(0, 0, 1, 1080deg);
+        font-size: 0px;
+    }
+}
+@keyframes buttonemerge {
+    from {
+        height: 1px;
+        width: 1px;
+        font-size: 0cm;
+    }
+    to {
+        height: 140px;
+        width: 280px;
+        font-size: 60px;
+    }
+}
+@keyframes clickmainbutton {
+    0%{
+        transform: rotate3d(0,0,0,0deg);
+    }
+    50% {
+        transform: rotate3d(1,0,0,60deg);
+    }
+    100% {
+        transform: rotate3d(0,0,0,0deg);
+    }
+}
+
+* {
+    font-family: cursive;
+}
+header {
+    text-align: center;
+}
+body {
+    background-color: bisque;
+    animation-name: backgroundanimation;
+    animation-duration: 1s;
+}
+sub {
+    font-size: xx-small;
+}
+.buttongeneric {
+    animation-name: buttonspin;
+    animation-duration: 1s;
+    border-color: saddlebrown;
+    border-radius: 15px;
+    margin: 5px;
+    font-size: 20px;
+}
+.buttongeneric:hover {
+    color: blue;
+    font-style: oblique;
+    font-weight: bolder;
+    cursor: pointer;
+}
+#clickerbutton {
+    font-size: 60px;
+    animation-name: buttonemerge;
+    animation-duration: 2s;
+    height: 140px;
+    width: 280px;
+    background-color: burlywood;
+    border-radius: 140px;
+    border-width: 5px;
+    border-color: saddlebrown;
+}
+#clickerbutton:hover {
+    cursor: pointer;
+}
+#leftblock {
+    margin-top: 15%;
+    float: left;
+    width: 70%;
+    text-align: center;
+}
+#rightblock {
+    margin-top: 10%;
+    text-align: center;
+    background-color: burlywood;
+    border-color: saddlebrown;
+    border-style: groove;
+    border-radius: 15px;
+    float: right;
+    width: 29%;
+}
+#middleblock {
+    text-align: center;
+}
+.block {
+    margin-top: 10%;
+    text-align: center;
+    background-color: burlywood;
+    border-color: saddlebrown;
+    border-style: groove;
+    border-radius: 15px;
+    float: right;
+    width: 29%;
+    text-align: center;
+}
+footer {
+    clear: both;
+}

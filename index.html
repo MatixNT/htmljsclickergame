@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple clicker</title>
+    <link rel="stylesheet" type="text/css" href="styl.css">
+</head>
+<body>
+    <header><h1>SIMPLE HTML/JS CLICKER</h1></header>
+    <div id="leftblock">
+        <button id="clickerbutton" onclick="buttonclick()">0</button>
+    </div>
+    <div id="rightblock">
+        <BR>
+        <span id="lvlshower">CURRENT CLICK LVL(1)</span>
+        <BR>
+        <span id="autolvlshower">CURRENT AUTOCLICK LVL(0)</span>    
+        <BR><BR><BR>
+        <button class="buttongeneric" onclick="location.href='shop.html'">GO TO SHOP</button>
+        <BR><BR><BR>
+        <button class="buttongeneric" onclick="location.href='select.html'">LETS GO GAMBLING!</button>
+        <BR><BR><BR>
+        <button class="buttongeneric" id="winbutton" onclick="wingame()">WIN THE GAME 100.000.000 clicks</button>
+        <BR><BR><BR>
+        <button class="buttongeneric" onclick="resetprogress()">RESET ALL PROGRESS</button>
+        <BR><BR><BR>
+        <sub>MADE BY Matix NT</sub><BR><sub>First Winner: ssssss, Score:2e+38</sub>
+    </div>
+<footer></footer>
+<script>
+    var clicks;
+    var lvl;
+    var autoclicklvl;
+    var wongame=0;
+    //setup
+    if(localStorage.getItem("shjscg_clicks")==null || localStorage.getItem("shjscg_lvl")==null || localStorage.getItem("shjscg_autoclicklvl")==null) {
+        localStorage.setItem("shjscg_clicks",0)
+        localStorage.setItem("shjscg_lvl",1)
+        localStorage.setItem("shjscg_autoclicklvl",0)
+        localStorage.setItem("shjscg_wongame",0)
+    }
+    //load
+    clicks=Number(localStorage.getItem("shjscg_clicks"))
+    lvl=Number(localStorage.getItem("shjscg_lvl"))
+    autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+    wongame=Number(localStorage.getItem("shjscg_wongame"))
+    document.getElementById("clickerbutton").innerHTML = clicks;
+    document.getElementById("lvlshower").innerHTML = `CURRENT CLICK LVL(${lvl})`
+    document.getElementById("autolvlshower").innerHTML = `CURRENT AUTOCLICK LVL(${autoclick})`
+    if(wongame==1) {
+        document.getElementById("winbutton").innerHTML = `You won the game`;
+    }
+    var autoclicker = window.setInterval(autoclickerfunc,333);
+    function autoclickerfunc() {
+        clicks+=autoclick;
+        localStorage.setItem("shjscg_clicks",clicks);
+        document.getElementById("clickerbutton").innerHTML = clicks;
+    }
+
+    //mainbuttonclickfunction
+    function buttonclick() {
+        clicks+=lvl;
+        localStorage.setItem("shjscg_clicks",clicks)
+        document.getElementById("clickerbutton").innerHTML = clicks;
+    }
+
+    //resetprogress
+    function resetprogress() {
+        if(confirm("Reset all progress. Are you sure?")==true) {
+            localStorage.setItem("shjscg_clicks",0)
+            localStorage.setItem("shjscg_lvl",1)
+            localStorage.setItem("shjscg_autoclicklvl",0)
+            localStorage.setItem("shjscg_wongame",0)
+            clicks=Number(localStorage.getItem("shjscg_clicks"))
+            lvl=Number(localStorage.getItem("shjscg_lvl"))
+            autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+            wongame=Number(localStorage.getItem("shjscg_wongame"))
+            document.getElementById("clickerbutton").innerHTML = clicks;
+            document.getElementById("lvlshower").innerHTML = `CURRENT CLICK LVL(${lvl})`
+            document.getElementById("autolvlshower").innerHTML = `CURRENT AUTOCLICK LVL(${autoclick})`
+            document.getElementById("winbutton").innerHTML = `WIN THE GAME 100.000.000 clicks`;
+            alert("Progress reset is complete")
+        }
+    }
+    function wingame() {
+        if(wongame==0) {
+            if(clicks>=100000000) {
+            clicks=clicks-100000000;
+            localStorage.setItem("shjscg_clicks",clicks)
+            document.getElementById("clickerbutton").innerHTML = clicks;
+            alert("Congrats!")
+            alert("You have reached 100.000.000 clicks!")
+            alert("There's nothing more to do in here")
+            alert("Why did you played this so much to get here?")
+            wongame=1;
+            localStorage.setItem("shjscg_wongame",1)
+            document.getElementById("winbutton").innerHTML = `You won the game`;
+        } else {
+            alert(`You need ${100000000-clicks} more clicks.`)
+        }
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple clicker [Select Section]</title>
+    <link rel="stylesheet" type="text/css" href="styl.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="block">
+        <BR><BR><BR>
+        <button class="buttongeneric" onclick="location.href='blackjack.html'">SIMPLE BLACK JACK</button>
+        <button class="buttongeneric" onclick="location.href='slot.html'">SLOT MACHINE</button>
+        <BR><BR>
+        <button class="buttongeneric" onclick="location.href='index.html'">TURN BACK</button>
+        <BR><BR><BR>
+    </div>
+    <script>
+    clicks=Number(localStorage.getItem("shjscg_clicks"))
+    autoclick=Number(localStorage.getItem("shjscg_autoclicklvl"))
+    var autoclicker = window.setInterval(autoclickerfunc,1000);
+        function autoclickerfunc() {
+        clicks+=autoclick;
+        localStorage.setItem("shjscg_clicks",clicks);
+    }
+    </script>
+</body>
+</html>
